@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoSpark Hub – Home</title>
+<style>
+:root{
+  --bg:#0c1410; --panel:#142019; --panel2:#1b2b22; --line:#2b3f33;
+  --text:#e9f2ec; --muted:#8fa699; --moss:#5fd38d; --spark:#ffd23f;
+  --busy:#ff9f43; --danger:#ff6b6b; --r:12px;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
+h1,h2,.brand{font-family:Georgia,"Times New Roman",serif}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--spark);outline-offset:2px}
+
+/* Navigation */
+.nav{position:sticky;top:0;z-index:10;background:rgba(12,20,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1180px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:20px}
+.brand{font-size:1.3rem;font-weight:700;margin-right:auto;display:flex;align-items:center;gap:8px;color:var(--text);text-decoration:none}
+.brand span{color:var(--spark)}
+.links{display:flex;gap:6px}
+.links a{color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:8px}
+.links a:hover{color:var(--text);background:var(--panel)}
+.links a[aria-current]{color:var(--bg);background:var(--moss);font-weight:600}
+.menu-btn{display:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+
+main{max-width:1180px;margin:auto;padding:28px 20px 60px}
+h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.1}
+.lead{color:var(--muted);margin:8px 0 22px;max-width:56ch}
+.meta{color:var(--muted);font-size:.92rem}
+
+/* Shortcuts */
+.shortcuts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:22px}
+.go{display:flex;align-items:center;gap:14px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;min-height:76px}
+.go:hover{border-color:var(--moss)}
+.go .ic{font-size:2rem}
+.go b{display:block;font-size:1.1rem}
+.go.main{background:var(--moss);border-color:var(--moss);color:#06150c}
+.go.main .meta{color:#143d25}
+.go.alt{border-left:5px solid var(--spark)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+.stat{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px}
+.stat:hover{border-color:var(--moss)}
+.stat b{display:block;font-family:Georgia,serif;font-size:2rem;line-height:1.1}
+.stat span{color:var(--muted);font-size:.92rem}
+.stat.ok b{color:var(--moss)} .stat.busy b{color:var(--busy)} .stat.fl b{color:var(--spark)}
+
+/* Panels */
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.stack{display:grid;gap:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.panel header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.panel h2{font-size:1.2rem}
+.panel header a{color:var(--moss);font-size:.92rem}
+.list{list-style:none;padding:0;display:grid;gap:8px}
+.list li{display:flex;align-items:center;gap:12px;background:var(--panel2);border-radius:10px;padding:10px 12px}
+.list .icon{font-size:1.4rem;width:40px;height:40px;display:grid;place-items:center;background:var(--bg);border-radius:8px;flex:none}
+.list .t{min-width:0;flex:1}
+.list .t b{display:block;font-weight:600;overflow-wrap:anywhere;line-height:1.3}
+.busy-tag{color:var(--busy);font-weight:600;font-size:.88rem;white-space:nowrap}
+.note{color:var(--muted);padding:6px 2px}
+
+footer{text-align:center;color:var(--muted);font-size:.88rem;padding:0 20px 30px}
+
+@media (max-width:860px){
+  .cols{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  .menu-btn{display:block}
+  .links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;padding:10px 20px 16px;border-bottom:1px solid var(--line)}
+  .links.open{display:flex}
+  .shortcuts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html">⚡ EcoSpark <span>Hub</span></a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="links">☰ Menu</button>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="inventory.html">Inventory</a>
+      <a href="files.html">Files</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1 id="hello">Welcome back</h1>
+  <p class="lead" id="lead">Here’s what’s happening with the team’s gear and files.</p>
+
+  <div class="shortcuts">
+    <a class="go main" href="inventory.html"><span class="ic" aria-hidden="true">🔍</span><span><b>Check gear</b><span class="meta">See what’s available and who has what</span></span></a>
+    <a class="go alt" href="files.html"><span class="ic" aria-hidden="true">🗂️</span><span><b>Find a file</b><span class="meta">Browse folders or search by name and tag</span></span></a>
+  </div>
+
+  <section class="stats" aria-label="Quick stats">
+    <a class="stat" href="inventory.html"><b id="sTotal">0</b><span>Items tracked</span></a>
+    <a class="stat ok" href="inventory.html"><b id="sAvail">0</b><span>Available now</span></a>
+    <a class="stat busy" href="inventory.html"><b id="sBusy">0</b><span>In use</span></a>
+    <a class="stat fl" href="files.html"><b id="sFiles">0</b><span>Files organized</span></a>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-labelledby="outH">
+      <header><h2 id="outH">Out right now</h2><a href="inventory.html">Open inventory</a></header>
+      <ul class="list" id="out"></ul>
+    </section>
+
+    <div class="stack">
+      <section class="panel" aria-labelledby="pinH">
+        <header><h2 id="pinH">Pinned files</h2><a href="files.html">Open files</a></header>
+        <ul class="list" id="pins"></ul>
+      </section>
+      <section class="panel" aria-labelledby="recH">
+        <header><h2 id="recH">Recently opened</h2><a href="files.html">Open files</a></header>
+        <ul class="list" id="recent"></ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>EcoSpark Innovations internal hub. Data is read from this browser’s saved inventory and files.</footer>
+
+<script>
+const CAT = { "Projectors": "📽️", "Laptops": "💻", "Lab Tools": "🔬", "Cables & Accessories": "🔌" };
+const FT = { pdf: "📕", doc: "📄", image: "🖼️", sheet: "📊", slides: "📽️" };
+const DAY = 864e5, ago = n => new Date(Date.now() - n * DAY).toISOString();
+
+/* Read the data saved by the Inventory and Files pages; fall back to the sample data */
+function read(key, fallback) {
+  try { const d = JSON.parse(localStorage.getItem(key)); if (Array.isArray(d)) return d; } catch (e) {}
+  return fallback();
+}
+const items = read("ecospark-inventory-v1", () => [
+  { name: "BenQ Portable Projector", category: "Projectors", status: "in-use", user: "Priya", date: ago(2) },
+  { name: "MacBook Air 13\" (Demo)", category: "Laptops", status: "in-use", user: "Marcus", date: ago(5) },
+  { name: "Chromebook Classroom Set (10)", category: "Laptops", status: "in-use", user: "Amara", date: ago(1) },
+  { name: "Soldering Station", category: "Lab Tools", status: "in-use", user: "Jonas", date: ago(3) },
+  { name: "USB-C Docking Station", category: "Cables & Accessories", status: "in-use", user: "Lena", date: ago(7) },
+  ...Array.from({ length: 9 }, () => ({ status: "available" }))
+]);
+const files = read("ecospark-files-v1", () => [
+  { name: "Q1-Product-Roadmap.pdf", type: "pdf", folder: "Project Docs", pinned: true },
+  { name: "Brand-Style-Guide.pdf", type: "pdf", folder: "Design Notes", pinned: true },
+  { name: "New-Hire-Onboarding.pdf", type: "pdf", folder: "Guides", pinned: true },
+  { name: "Dashboard-Wireframes.png", type: "image", folder: "Design Notes", opened: Date.now() - 1 * DAY },
+  { name: "Budget-2027.xlsx", type: "sheet", folder: "Project Docs", opened: Date.now() - 2 * DAY },
+  { name: "Weekly-Standup-Dec-15.docx", type: "doc", folder: "Meeting Notes", opened: Date.now() - 3 * DAY },
+  { name: "Lab-Safety-Handbook.pdf", type: "pdf", folder: "Guides", opened: Date.now() - 4 * DAY },
+  ...Array.from({ length: 9 }, () => ({ name: "", type: "doc" }))
+]);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmt = iso => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+const daysSince = iso => Math.max(0, Math.floor((Date.now() - new Date(iso)) / DAY));
+const dayText = n => n === 0 ? "today" : n === 1 ? "1 day" : n + " days";
+
+/* Greeting */
+const h = new Date().getHours();
+$("hello").textContent = (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + ", team";
+
+/* Stats */
+const busy = items.filter(i => i.status === "in-use");
+$("sTotal").textContent = items.length;
+$("sBusy").textContent = busy.length;
+$("sAvail").textContent = items.length - busy.length;
+$("sFiles").textContent = files.length;
+$("lead").textContent = busy.length
+  ? `${busy.length} ${busy.length === 1 ? "item is" : "items are"} out right now. Here’s who has what.`
+  : "Everything is on the shelf. Nothing is checked out.";
+
+/* Out right now: longest out first */
+$("out").innerHTML = busy.length
+  ? busy.sort((a, b) => new Date(a.date) - new Date(b.date)).map(i => `
+    <li>
+      <span class="icon" aria-hidden="true">${CAT[i.category] || "📦"}</span>
+      <span class="t"><b>${esc(i.name)}</b><span class="meta">${esc(i.user)}, since ${fmt(i.date)}</span></span>
+      <span class="busy-tag">${dayText(daysSince(i.date))}</span>
+    </li>`).join("")
+  : `<li class="note">Nothing is checked out. Use the inventory to check gear out.</li>`;
+
+/* Files lists */
+const fileRow = (f, sub) => `
+  <li>
+    <span class="icon" aria-hidden="true">${FT[f.type] || "📄"}</span>
+    <span class="t"><b>${esc(f.name)}</b><span class="meta">${esc(sub)}</span></span>
+  </li>`;
+const pins = files.filter(f => f.pinned);
+$("pins").innerHTML = pins.length ? pins.slice(0, 5).map(f => fileRow(f, f.folder)).join("")
+  : `<li class="note">No pinned files yet. Pin one from the Files page.</li>`;
+const rec = files.filter(f => f.opened).sort((a, b) => b.opened - a.opened).slice(0, 4);
+$("recent").innerHTML = rec.length ? rec.map(f => fileRow(f, f.folder)).join("")
+  : `<li class="note">Files you open will show up here.</li>`;
+
+$("menuBtn").addEventListener("click", e => {
+  const open = $("links").classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", open);
+});
+</script>
+</body>
+</html>
