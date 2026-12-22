@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoSpark Hub – Inventory</title>
+<style>
+:root{
+  --bg:#0c1410; --panel:#142019; --panel2:#1b2b22; --line:#2b3f33;
+  --text:#e9f2ec; --muted:#8fa699; --moss:#5fd38d; --spark:#ffd23f;
+  --busy:#ff9f43; --danger:#ff6b6b; --r:12px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:80px}
+body{background:var(--bg);color:var(--text);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
+h1,h2,.brand{font-family:Georgia,"Times New Roman",serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--spark);outline-offset:2px}
+
+/* Navigation */
+.nav{position:sticky;top:0;z-index:10;background:rgba(12,20,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1180px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:20px}
+.brand{font-size:1.3rem;font-weight:700;margin-right:auto;display:flex;align-items:center;gap:8px;color:var(--text);text-decoration:none}
+.brand span{color:var(--spark)}
+.links{display:flex;gap:6px}
+.links a{color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:8px}
+.links a:hover{color:var(--text);background:var(--panel)}
+.links a[aria-current]{color:var(--bg);background:var(--moss);font-weight:600}
+.menu-btn{display:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+
+main{max-width:1180px;margin:auto;padding:28px 20px 60px}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1}
+.head p{color:var(--muted);margin-top:6px;max-width:52ch}
+
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer;min-height:44px}
+.btn:hover{border-color:var(--moss)}
+.btn.primary{background:var(--moss);color:#06150c;border-color:var(--moss);font-weight:600}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.danger{color:var(--danger)}
+.btn.danger:hover{border-color:var(--danger)}
+
+/* Summary */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px}
+.stat b{display:block;font-family:Georgia,serif;font-size:2rem;line-height:1.1}
+.stat span{color:var(--muted);font-size:.92rem}
+.stat.ok b{color:var(--moss)} .stat.busy b{color:var(--busy)}
+
+/* Controls */
+.controls{display:grid;gap:12px;margin-bottom:22px}
+.search{position:relative}
+.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 44px 13px 16px}
+.search input::placeholder{color:var(--muted)}
+.search kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:1px solid var(--line);border-radius:6px;padding:0 7px;color:var(--muted);font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 15px;cursor:pointer;min-height:40px}
+.chip:hover{border-color:var(--moss)}
+.chip[aria-pressed="true"]{background:var(--moss);border-color:var(--moss);color:#06150c;font-weight:600}
+.chips.cat .chip[aria-pressed="true"]{background:var(--spark);border-color:var(--spark)}
+
+/* Cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--moss);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.busy{border-left-color:var(--busy)}
+.top{display:flex;gap:12px;align-items:flex-start}
+.icon{font-size:1.8rem;background:var(--panel2);border-radius:10px;width:48px;height:48px;display:grid;place-items:center;flex:none}
+.card h2{font-size:1.1rem;line-height:1.25}
+.meta{color:var(--muted);font-size:.92rem}
+.badge{margin-left:auto;font-size:.82rem;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;background:rgba(95,211,141,.15);color:var(--moss)}
+.busy .badge{background:rgba(255,159,67,.16);color:var(--busy)}
+.who{background:var(--panel2);border-radius:8px;padding:8px 12px;font-size:.93rem}
+.who b{color:var(--busy)}
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+.actions .btn{flex:1;padding:8px 10px;min-height:40px;font-size:.93rem}
+.actions .toggle{flex:2}
+
+.empty{text-align:center;padding:60px 20px;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted)}
+.empty h2{color:var(--text);margin-bottom:6px}
+.empty .btn{margin-top:14px}
+
+/* Dialogs */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(440px,92vw);margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{margin-bottom:14px}
+label{display:block;margin-bottom:12px;color:var(--muted);font-size:.93rem}
+label input,label select{display:block;width:100%;margin-top:5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--spark);color:#2a2100;padding:11px 20px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:var(--muted);font-size:.88rem;padding:0 20px 30px}
+footer button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer}
+
+@media (max-width:640px){
+  .menu-btn{display:block}
+  .links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;padding:10px 20px 16px;border-bottom:1px solid var(--line)}
+  .links.open{display:flex}
+  .stats{gap:8px}.stat{padding:12px}.stat b{font-size:1.5rem}
+  .head .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html">⚡ EcoSpark <span>Hub</span></a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="links">☰ Menu</button>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="inventory.html" aria-current="page">Inventory</a>
+      <a href="files.html">Files</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="head">
+    <div>
+      <h1>Supplies &amp; gear</h1>
+      <p>See what’s on the shelf, who has what, and where it lives.</p>
+    </div>
+    <button class="btn primary" id="addBtn">+ Add item</button>
+  </div>
+
+  <section class="stats" aria-label="Summary">
+    <div class="stat"><b id="sTotal">0</b><span>Total items</span></div>
+    <div class="stat ok"><b id="sAvail">0</b><span>Available</span></div>
+    <div class="stat busy"><b id="sBusy">0</b><span>In use</span></div>
+  </section>
+
+  <section class="controls" aria-label="Search and filters">
+    <div class="search">
+      <input id="q" type="search" placeholder="Search by name, category, location or person" aria-label="Search inventory" autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+    <div class="chips" id="statusChips" role="group" aria-label="Filter by status"></div>
+    <div class="chips cat" id="catChips" role="group" aria-label="Filter by category"></div>
+  </section>
+
+  <p class="meta" id="count" role="status" aria-live="polite" style="margin-bottom:12px"></p>
+  <section class="grid" id="grid" aria-label="Inventory items"></section>
+  <div class="empty" id="empty" hidden>
+    <h2>No items match</h2>
+    <p>Try a different word, or clear the filters to see everything.</p>
+    <button class="btn" id="clearBtn">Clear filters</button>
+  </div>
+</main>
+
+<footer>Changes are saved in this browser. <button id="resetBtn">Reset to sample data</button></footer>
+
+<!-- Who has it -->
+<dialog id="whoDlg">
+  <form method="dialog" id="whoForm">
+    <h2>Who is taking it?</h2>
+    <p class="meta" id="whoItem" style="margin-bottom:12px"></p>
+    <label>Person’s name
+      <input id="whoName" required maxlength="40" autocomplete="off" placeholder="e.g. Priya">
+    </label>
+    <div class="row">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Mark as in use</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Add / edit -->
+<dialog id="itemDlg">
+  <form method="dialog" id="itemForm">
+    <h2 id="itemTitle">Add item</h2>
+    <label>Item name
+      <input id="fName" required maxlength="60" placeholder="e.g. Epson Projector X5">
+    </label>
+    <label>Category
+      <select id="fCat"></select>
+    </label>
+    <label>Location
+      <input id="fLoc" required maxlength="50" placeholder="e.g. Storage Room A">
+    </label>
+    <div class="row">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Save item</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const KEY = "ecospark-inventory-v1";
+const CATS = {
+  "Projectors": "📽️",
+  "Laptops": "💻",
+  "Lab Tools": "🔬",
+  "Cables & Accessories": "🔌"
+};
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString(); };
+
+const sample = () => [
+  { id: 1,  name: "Epson EB-X49 Projector",     category: "Projectors", location: "Meeting Room 1", status: "available" },
+  { id: 2,  name: "BenQ Portable Projector",    category: "Projectors", location: "Storage Room A", status: "in-use", user: "Priya", date: daysAgo(2) },
+  { id: 3,  name: "Classroom Short-Throw Projector", category: "Projectors", location: "Demo Lab", status: "available" },
+  { id: 4,  name: "MacBook Air 13\" (Demo)",    category: "Laptops", location: "IT Cabinet", status: "in-use", user: "Marcus", date: daysAgo(5) },
+  { id: 5,  name: "Dell Latitude 5420",         category: "Laptops", location: "IT Cabinet", status: "available" },
+  { id: 6,  name: "Lenovo ThinkPad T14",        category: "Laptops", location: "Front Desk", status: "available" },
+  { id: 7,  name: "Chromebook Classroom Set (10)", category: "Laptops", location: "Storage Room B", status: "in-use", user: "Amara", date: daysAgo(1) },
+  { id: 8,  name: "Digital Multimeter",         category: "Lab Tools", location: "Lab Bench 2", status: "available" },
+  { id: 9,  name: "Soldering Station",          category: "Lab Tools", location: "Lab Bench 1", status: "in-use", user: "Jonas", date: daysAgo(3) },
+  { id: 10, name: "Oscilloscope 100 MHz",       category: "Lab Tools", location: "Lab Bench 3", status: "available" },
+  { id: 11, name: "Arduino Starter Kits (6)",   category: "Lab Tools", location: "Lab Cabinet", status: "available" },
+  { id: 12, name: "HDMI Cable 5 m",             category: "Cables & Accessories", location: "Meeting Room 1", status: "available" },
+  { id: 13, name: "USB-C Docking Station",      category: "Cables & Accessories", location: "Front Desk", status: "in-use", user: "Lena", date: daysAgo(7) },
+  { id: 14, name: "Wireless Presenter Clicker", category: "Cables & Accessories", location: "Demo Lab", status: "available" }
+];
+
+let items = load();
+let state = { q: "", status: "all", cat: "all" };
+let toggleId = null, editId = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const d = JSON.parse(raw); if (Array.isArray(d)) return d; }
+  } catch (e) {}
+  return sample();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmt = iso => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function buildChips() {
+  const mk = (el, list, key) => {
+    el.innerHTML = list.map(([v, l]) =>
+      `<button class="chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="${state[key] === v}">${esc(l)}</button>`).join("");
+  };
+  mk($("statusChips"), [["all","All"],["available","Available"],["in-use","In use"]], "status");
+  mk($("catChips"), [["all","All categories"], ...Object.keys(CATS).map(c => [c, CATS[c] + " " + c])], "cat");
+}
+
+function render() {
+  const total = items.length, busy = items.filter(i => i.status === "in-use").length;
+  $("sTotal").textContent = total; $("sBusy").textContent = busy; $("sAvail").textContent = total - busy;
+
+  const q = state.q.trim().toLowerCase();
+  const list = items.filter(i =>
+    (state.status === "all" || i.status === state.status) &&
+    (state.cat === "all" || i.category === state.cat) &&
+    (!q || [i.name, i.category, i.location, i.user].some(f => (f || "").toLowerCase().includes(q)))
+  );
+
+  $("grid").innerHTML = list.map(i => {
+    const busy = i.status === "in-use";
+    return `<article class="card ${busy ? "busy" : ""}">
+      <div class="top">
+        <div class="icon" aria-hidden="true">${CATS[i.category] || "📦"}</div>
+        <div><h2>${esc(i.name)}</h2><div class="meta">${esc(i.category)}</div></div>
+        <span class="badge">${busy ? "In use" : "Available"}</span>
+      </div>
+      <div class="meta">📍 ${esc(i.location)}</div>
+      ${busy ? `<div class="who">In use by <b>${esc(i.user)}</b> since ${fmt(i.date)}</div>` : ""}
+      <div class="actions">
+        <button class="btn toggle ${busy ? "" : "primary"}" data-act="toggle" data-id="${i.id}">${busy ? "Mark as returned" : "Check out"}</button>
+        <button class="btn" data-act="edit" data-id="${i.id}" aria-label="Edit ${esc(i.name)}">Edit</button>
+        <button class="btn danger" data-act="del" data-id="${i.id}" aria-label="Delete ${esc(i.name)}">Delete</button>
+      </div>
+    </article>`;
+  }).join("");
+
+  $("empty").hidden = list.length > 0;
+  $("grid").hidden = list.length === 0;
+  $("count").textContent = `Showing ${list.length} of ${total} items`;
+  buildChips();
+}
+
+/* Events */
+$("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+document.addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (chip) { state[chip.dataset.k] = chip.dataset.v; render(); return; }
+  const b = e.target.closest("[data-act]");
+  if (b) {
+    const id = +b.dataset.id, it = items.find(x => x.id === id);
+    if (b.dataset.act === "toggle") {
+      if (it.status === "available") {
+        toggleId = id; $("whoItem").textContent = it.name; $("whoName").value = ""; $("whoDlg").showModal();
+      } else {
+        it.status = "available"; delete it.user; delete it.date; save(); render(); toast(`${it.name} is back on the shelf`);
+      }
+    }
+    if (b.dataset.act === "edit") openItem(it);
+    if (b.dataset.act === "del" && confirm(`Delete "${it.name}"?`)) {
+      items = items.filter(x => x.id !== id); save(); render(); toast("Item deleted");
+    }
+  }
+  if (e.target.matches("[data-close]")) e.target.closest("dialog").close();
+});
+
+$("whoForm").addEventListener("submit", () => {
+  const it = items.find(x => x.id === toggleId), name = $("whoName").value.trim();
+  if (!it || !name) return;
+  it.status = "in-use"; it.user = name; it.date = new Date().toISOString();
+  save(); render(); toast(`${it.name} checked out to ${name}`);
+});
+
+function openItem(it) {
+  editId = it ? it.id : null;
+  $("itemTitle").textContent = it ? "Edit item" : "Add item";
+  $("fName").value = it ? it.name : "";
+  $("fCat").value = it ? it.category : Object.keys(CATS)[0];
+  $("fLoc").value = it ? it.location : "";
+  $("itemDlg").showModal();
+}
+$("addBtn").addEventListener("click", () => openItem(null));
+$("itemForm").addEventListener("submit", () => {
+  const name = $("fName").value.trim(), category = $("fCat").value, location = $("fLoc").value.trim();
+  if (!name || !location) return;
+  if (editId) {
+    Object.assign(items.find(x => x.id === editId), { name, category, location });
+    toast("Item updated");
+  } else {
+    items.unshift({ id: Date.now(), name, category, location, status: "available" });
+    toast("Item added");
+  }
+  save(); render();
+});
+
+$("clearBtn").addEventListener("click", () => { state = { q: "", status: "all", cat: "all" }; $("q").value = ""; render(); });
+$("resetBtn").addEventListener("click", () => {
+  if (confirm("Replace all items with the original sample data?")) { items = sample(); save(); render(); toast("Sample data restored"); }
+});
+$("menuBtn").addEventListener("click", e => {
+  const open = $("links").classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", open);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $("q").focus(); }
+});
+
+$("fCat").innerHTML = Object.keys(CATS).map(c => `<option>${esc(c)}</option>`).join("");
+render();
+</script>
+</body>
+</html>
