@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoSpark Hub – Files</title>
+<style>
+:root{
+  --bg:#0c1410; --panel:#142019; --panel2:#1b2b22; --line:#2b3f33;
+  --text:#e9f2ec; --muted:#8fa699; --moss:#5fd38d; --spark:#ffd23f;
+  --busy:#ff9f43; --danger:#ff6b6b; --r:12px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:80px}
+body{background:var(--bg);color:var(--text);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
+h1,h2,.brand{font-family:Georgia,"Times New Roman",serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--spark);outline-offset:2px}
+
+/* Navigation */
+.nav{position:sticky;top:0;z-index:10;background:rgba(12,20,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1180px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:20px}
+.brand{font-size:1.3rem;font-weight:700;margin-right:auto;display:flex;align-items:center;gap:8px;color:var(--text);text-decoration:none}
+.brand span{color:var(--spark)}
+.links{display:flex;gap:6px}
+.links a{color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:8px}
+.links a:hover{color:var(--text);background:var(--panel)}
+.links a[aria-current]{color:var(--bg);background:var(--moss);font-weight:600}
+.menu-btn{display:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+
+main{max-width:1180px;margin:auto;padding:28px 20px 60px}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1}
+.head p{color:var(--muted);margin-top:6px;max-width:52ch}
+.meta{color:var(--muted);font-size:.92rem}
+
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer;min-height:44px}
+.btn:hover{border-color:var(--moss)}
+.btn.primary{background:var(--moss);color:#06150c;border-color:var(--moss);font-weight:600}
+.btn.primary:hover{filter:brightness(1.1)}
+
+/* Breadcrumb */
+.crumbs{margin-bottom:14px}
+.crumbs ol{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted)}
+.crumbs li+li::before{content:"›";margin-right:6px}
+.crumbs button{background:none;border:0;cursor:pointer;color:var(--moss);padding:4px 2px;text-decoration:underline}
+.crumbs [aria-current]{color:var(--text);font-weight:600}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start}
+.side{position:sticky;top:76px;display:flex;flex-direction:column;gap:4px}
+.side button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--muted)}
+.side button:hover{background:var(--panel);color:var(--text)}
+.side button[aria-current]{background:var(--panel2);border-color:var(--line);color:var(--text);font-weight:600}
+.side small{background:var(--bg);border-radius:999px;padding:1px 9px;color:var(--muted)}
+
+/* Toolbar */
+.tools{display:grid;gap:12px;margin-bottom:20px}
+.trow{display:flex;gap:10px;flex-wrap:wrap}
+.search{position:relative;flex:1 1 260px}
+.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 44px 13px 16px}
+.search input::placeholder{color:var(--muted)}
+.search kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:1px solid var(--line);border-radius:6px;padding:0 7px;color:var(--muted);font-size:.85rem}
+.sel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:var(--panel);border:0;padding:0 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--moss);color:#06150c;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 15px;cursor:pointer;min-height:40px}
+.chip:hover{border-color:var(--moss)}
+.chip[aria-pressed="true"]{background:var(--spark);border-color:var(--spark);color:#2a2100;font-weight:600}
+
+/* Sections */
+section.blk{margin-bottom:26px}
+section.blk h2{font-size:1.15rem;margin-bottom:10px}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.fcard{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--spark);border-radius:var(--r);padding:14px;cursor:pointer;text-align:left}
+.fcard:hover{border-color:var(--moss);border-left-color:var(--spark)}
+.fcard .ic{font-size:1.7rem}
+.fcard b{display:block}
+
+.files{display:grid;gap:12px}
+.files.grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.files.list{grid-template-columns:1fr}
+.file{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--moss);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.file.pinned{border-left-color:var(--spark)}
+.list .file{flex-direction:row;align-items:center;gap:14px}
+.icon{font-size:1.6rem;background:var(--panel2);border-radius:10px;width:46px;height:46px;display:grid;place-items:center;flex:none}
+.info{flex:1;min-width:0}
+.fname{background:none;border:0;padding:0;text-align:left;cursor:pointer;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.fname:hover{color:var(--moss);text-decoration:underline}
+.tag{display:inline-block;background:rgba(255,210,63,.14);color:var(--spark);border-radius:999px;padding:1px 10px;font-size:.82rem;margin-top:4px}
+.acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.acts button,.acts select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 10px;cursor:pointer}
+.acts select{max-width:140px}
+.acts button:hover,.acts select:hover{border-color:var(--moss)}
+.acts .pin[aria-pressed="true"]{color:var(--spark);border-color:var(--spark)}
+.acts .del:hover{border-color:var(--danger);color:var(--danger)}
+
+.empty{text-align:center;padding:60px 20px;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted)}
+.empty h2{color:var(--text);margin-bottom:6px}
+.empty .btn{margin-top:14px}
+
+/* Dialog */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(440px,92vw);margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{margin-bottom:14px}
+label{display:block;margin-bottom:12px;color:var(--muted);font-size:.93rem}
+label input,label select{display:block;width:100%;margin-top:5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--spark);color:#2a2100;padding:11px 20px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:var(--muted);font-size:.88rem;padding:0 20px 30px}
+footer button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer}
+
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .side button{white-space:nowrap;border-color:var(--line)}
+}
+@media (max-width:640px){
+  .menu-btn{display:block}
+  .links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;padding:10px 20px 16px;border-bottom:1px solid var(--line)}
+  .links.open{display:flex}
+  .head .btn{width:100%}
+  .list .file{flex-direction:column;align-items:stretch}
+}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html">⚡ EcoSpark <span>Hub</span></a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="links">☰ Menu</button>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="inventory.html">Inventory</a>
+      <a href="files.html" aria-current="page">Files</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="head">
+    <div>
+      <h1>Files &amp; documents</h1>
+      <p>Find project files fast. Browse by folder, filter by tag, or search everything.</p>
+    </div>
+    <button class="btn primary" id="addBtn">+ Add file</button>
+  </div>
+
+  <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+
+  <div class="layout">
+    <nav class="side" id="side" aria-label="Folders"></nav>
+
+    <div>
+      <div class="tools">
+        <div class="trow">
+          <div class="search">
+            <input id="q" type="search" placeholder="Search file names and tags" aria-label="Search files" autocomplete="off">
+            <kbd aria-hidden="true">/</kbd>
+          </div>
+          <select class="sel" id="sort" aria-label="Sort files">
+            <option value="date">Newest first</option>
+            <option value="name">Name A–Z</option>
+            <option value="type">Type</option>
+          </select>
+          <div class="seg" role="group" aria-label="View">
+            <button id="vGrid" aria-pressed="true">Grid</button>
+            <button id="vList" aria-pressed="false">List</button>
+          </div>
+        </div>
+        <div class="chips" id="tagChips" role="group" aria-label="Filter by tag"></div>
+      </div>
+
+      <p class="meta" id="count" role="status" aria-live="polite" style="margin-bottom:14px"></p>
+      <div id="content"></div>
+    </div>
+  </div>
+</main>
+
+<footer>Files here are demo records saved in this browser. <button id="resetBtn">Reset to sample data</button></footer>
+
+<dialog id="addDlg">
+  <form method="dialog" id="addForm">
+    <h2>Add a file</h2>
+    <label>File name (with extension)
+      <input id="fName" required maxlength="70" placeholder="e.g. Q1-Roadmap.pdf">
+    </label>
+    <label>Folder
+      <select id="fFolder"></select>
+    </label>
+    <label>Tag
+      <input id="fTag" list="tagList" required maxlength="24" placeholder="e.g. Planning">
+      <datalist id="tagList"></datalist>
+    </label>
+    <div class="row">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Save file</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const KEY = "ecospark-files-v1", VKEY = "ecospark-files-view";
+const FOLDERS = { "Project Docs": "📁", "Design Notes": "🎨", "Guides": "📘", "Meeting Notes": "🗒️" };
+const TYPES = { pdf: ["📕", "PDF"], doc: ["📄", "Document"], image: ["🖼️", "Image"], sheet: ["📊", "Spreadsheet"], slides: ["📽️", "Slides"] };
+const typeOf = n => {
+  const e = (n.split(".").pop() || "").toLowerCase();
+  return e === "pdf" ? "pdf" : /^(png|jpe?g|gif|svg|webp)$/.test(e) ? "image" : /^(xlsx?|csv)$/.test(e) ? "sheet" : /^(pptx?|key)$/.test(e) ? "slides" : "doc";
+};
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString(); };
+
+const sample = () => [
+  // name, folder, tag, daysAgo, pinned, openedDaysAgo
+  ["Q1-Product-Roadmap.pdf", "Project Docs", "Planning", 3, 1],
+  ["Classroom-Kit-Specs.docx", "Project Docs", "Hardware", 9, 0],
+  ["Budget-2027.xlsx", "Project Docs", "Finance", 14, 0, 2],
+  ["Pilot-School-Proposal.pdf", "Project Docs", "Planning", 21, 0],
+  ["Brand-Style-Guide.pdf", "Design Notes", "Branding", 5, 1],
+  ["Dashboard-Wireframes.png", "Design Notes", "UI", 7, 0, 1],
+  ["Logo-Concepts.png", "Design Notes", "Branding", 18, 0],
+  ["Color-Palette-Notes.docx", "Design Notes", "UI", 11, 0],
+  ["New-Hire-Onboarding.pdf", "Guides", "Onboarding", 30, 1],
+  ["Lab-Safety-Handbook.pdf", "Guides", "Safety", 40, 0, 4],
+  ["How-To-Book-Equipment.docx", "Guides", "Onboarding", 12, 0],
+  ["Projector-Setup-Guide.pdf", "Guides", "Hardware", 25, 0],
+  ["Weekly-Standup-Dec-15.docx", "Meeting Notes", "Standup", 6, 0, 3],
+  ["Sprint-Retro-Notes.docx", "Meeting Notes", "Retro", 10, 0],
+  ["Kickoff-Slides.pptx", "Meeting Notes", "Planning", 35, 0],
+  ["Equipment-Audit-Notes.docx", "Meeting Notes", "Hardware", 2, 0]
+].map((a, i) => ({
+  id: i + 1, name: a[0], type: typeOf(a[0]), folder: a[1], tag: a[2],
+  date: daysAgo(a[3]), pinned: !!a[4], opened: a[5] ? Date.now() - a[5] * 864e5 : 0
+}));
+
+let files = load(), view = "grid";
+let state = { q: "", folder: "all", tag: "all", sort: "date" };
+try { view = localStorage.getItem(VKEY) === "list" ? "list" : "grid"; } catch (e) {}
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(d)) return d; } catch (e) {}
+  return sample();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(files)); } catch (e) {} }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmt = iso => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+const sorters = {
+  date: (a, b) => new Date(b.date) - new Date(a.date),
+  name: (a, b) => a.name.localeCompare(b.name),
+  type: (a, b) => TYPES[a.type][1].localeCompare(TYPES[b.type][1]) || a.name.localeCompare(b.name)
+};
+
+function fileHTML(f) {
+  const moves = Object.keys(FOLDERS).map(n => `<option ${n === f.folder ? "selected" : ""}>${esc(n)}</option>`).join("");
+  return `<article class="file ${f.pinned ? "pinned" : ""}">
+    <div class="icon" aria-hidden="true" title="${TYPES[f.type][1]}">${TYPES[f.type][0]}</div>
+    <div class="info">
+      <button class="fname" data-act="open" data-id="${f.id}">${esc(f.name)}</button>
+      <div class="meta">${FOLDERS[f.folder] || "📁"} ${esc(f.folder)} · ${TYPES[f.type][1]} · ${fmt(f.date)}</div>
+      <span class="tag">#${esc(f.tag)}</span>
+    </div>
+    <div class="acts">
+      <button class="pin" data-act="pin" data-id="${f.id}" aria-pressed="${f.pinned}" aria-label="${f.pinned ? "Unpin" : "Pin"} ${esc(f.name)}">${f.pinned ? "★ Pinned" : "☆ Pin"}</button>
+      <select data-act="move" data-id="${f.id}" aria-label="Move ${esc(f.name)} to a folder">${moves}</select>
+      <button class="del" data-act="del" data-id="${f.id}" aria-label="Delete ${esc(f.name)}">Delete</button>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const q = state.q.trim().toLowerCase(), searching = !!q;
+  const home = !searching && state.folder === "all" && state.tag === "all";
+
+  // Side folders
+  const side = [`<button data-folder="all" ${state.folder === "all" && !searching ? "aria-current=page" : ""}>🏠 Home <small>${files.length}</small></button>`]
+    .concat(Object.keys(FOLDERS).map(n =>
+      `<button data-folder="${esc(n)}" ${state.folder === n && !searching ? "aria-current=page" : ""}>${FOLDERS[n]} ${esc(n)} <small>${files.filter(f => f.folder === n).length}</small></button>`));
+  $("side").innerHTML = side.join("");
+
+  // Breadcrumb
+  const crumbs = [`<li>${state.folder === "all" && !searching ? `<span aria-current="page">Home</span>` : `<button data-folder="all">Home</button>`}</li>`];
+  if (searching) crumbs.push(`<li><span aria-current="page">Search results for “${esc(state.q.trim())}”</span></li>`);
+  else if (state.folder !== "all") crumbs.push(`<li><span aria-current="page">${esc(state.folder)}</span></li>`);
+  if (state.tag !== "all") crumbs.push(`<li><span>#${esc(state.tag)}</span></li>`);
+  $("crumbs").innerHTML = `<ol>${crumbs.join("")}</ol>`;
+
+  // Tag chips
+  const tags = [...new Set(files.map(f => f.tag))].sort();
+  $("tagChips").innerHTML = [["all", "All tags"], ...tags.map(t => [t, "#" + t])].map(([v, l]) =>
+    `<button class="chip" data-tag="${esc(v)}" aria-pressed="${state.tag === v}">${esc(l)}</button>`).join("");
+  $("tagList").innerHTML = tags.map(t => `<option value="${esc(t)}">`).join("");
+
+  // Filter + sort
+  const list = files.filter(f =>
+    (searching || state.folder === "all" || f.folder === state.folder) &&
+    (state.tag === "all" || f.tag === state.tag) &&
+    (!searching || f.name.toLowerCase().includes(q) || f.tag.toLowerCase().includes(q))
+  ).sort(sorters[state.sort]);
+  const pinned = list.filter(f => f.pinned), rest = list.filter(f => !f.pinned);
+  const recent = home ? files.filter(f => f.opened).sort((a, b) => b.opened - a.opened).slice(0, 4) : [];
+
+  const wrap = items => `<div class="files ${view}">${items.map(fileHTML).join("")}</div>`;
+  let html = "";
+  if (home) {
+    html += `<section class="blk"><h2>Folders</h2><div class="folders">${Object.keys(FOLDERS).map(n =>
+      `<button class="fcard" data-folder="${esc(n)}"><span class="ic" aria-hidden="true">${FOLDERS[n]}</span><span><b>${esc(n)}</b><span class="meta">${files.filter(f => f.folder === n).length} files</span></span></button>`).join("")}</div></section>`;
+  }
+  if (pinned.length) html += `<section class="blk"><h2>⭐ Pinned</h2>${wrap(pinned)}</section>`;
+  if (recent.length) html += `<section class="blk"><h2>Recently opened</h2>${wrap(recent)}</section>`;
+  if (rest.length) html += `<section class="blk"><h2>${home ? "All files" : searching ? "Results" : "Files"}</h2>${wrap(rest)}</section>`;
+  if (!list.length) html += `<div class="empty"><h2>No files found</h2><p>Check the spelling, pick another folder, or clear the filters.</p><button class="btn" data-act="clear">Clear filters</button></div>`;
+  $("content").innerHTML = html;
+
+  $("count").textContent = `Showing ${list.length} of ${files.length} files`;
+  $("vGrid").setAttribute("aria-pressed", view === "grid");
+  $("vList").setAttribute("aria-pressed", view === "list");
+}
+
+/* Events */
+$("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+$("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+const setView = v => { view = v; try { localStorage.setItem(VKEY, v); } catch (e) {} render(); };
+$("vGrid").addEventListener("click", () => setView("grid"));
+$("vList").addEventListener("click", () => setView("list"));
+
+document.addEventListener("click", e => {
+  const t = e.target;
+  const fo = t.closest("[data-folder]");
+  if (fo) { state.folder = fo.dataset.folder; state.q = ""; $("q").value = ""; state.tag = "all"; render(); window.scrollTo({ top: 0 }); return; }
+  const tg = t.closest("[data-tag]");
+  if (tg) { state.tag = tg.dataset.tag; render(); return; }
+  const b = t.closest("button[data-act]");
+  if (b) {
+    const f = files.find(x => x.id === +b.dataset.id);
+    if (b.dataset.act === "open" && f) { f.opened = Date.now(); save(); render(); toast(`Opened ${f.name}`); }
+    if (b.dataset.act === "pin" && f) { f.pinned = !f.pinned; save(); render(); toast(f.pinned ? "Pinned to the top" : "Unpinned"); }
+    if (b.dataset.act === "del" && f && confirm(`Delete "${f.name}"?`)) { files = files.filter(x => x !== f); save(); render(); toast("File deleted"); }
+    if (b.dataset.act === "clear") { state = { ...state, q: "", folder: "all", tag: "all" }; $("q").value = ""; render(); }
+  }
+  if (t.matches("[data-close]")) t.closest("dialog").close();
+});
+document.addEventListener("change", e => {
+  const s = e.target.closest("select[data-act=move]");
+  if (!s) return;
+  const f = files.find(x => x.id === +s.dataset.id);
+  f.folder = s.value; save(); render(); toast(`Moved to ${s.value}`);
+});
+
+$("addBtn").addEventListener("click", () => {
+  $("fName").value = ""; $("fTag").value = "";
+  $("fFolder").value = state.folder !== "all" ? state.folder : Object.keys(FOLDERS)[0];
+  $("addDlg").showModal();
+});
+$("addForm").addEventListener("submit", () => {
+  const name = $("fName").value.trim(), tag = $("fTag").value.trim().replace(/^#/, "");
+  if (!name || !tag) return;
+  files.unshift({ id: Date.now(), name, type: typeOf(name), folder: $("fFolder").value, tag, date: new Date().toISOString(), pinned: false, opened: 0 });
+  save(); render(); toast("File added");
+});
+$("resetBtn").addEventListener("click", () => {
+  if (confirm("Replace all files with the original sample data?")) { files = sample(); save(); render(); toast("Sample data restored"); }
+});
+$("menuBtn").addEventListener("click", e => {
+  const open = $("links").classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", open);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $("q").focus(); }
+});
+
+$("fFolder").innerHTML = Object.keys(FOLDERS).map(n => `<option>${esc(n)}</option>`).join("");
+render();
+</script>
+</body>
+</html>
