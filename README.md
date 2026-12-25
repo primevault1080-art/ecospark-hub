@@ -94,4 +94,4 @@ I built EcoSpark Hub with HTML, CSS, and JavaScript.
 
 ## Hosting
 
-The site is hosted on .
+The site is hosted on GitHub Pages at https://primevault1080-art.github.io/ecospark-hub/ .
